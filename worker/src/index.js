@@ -7,6 +7,7 @@ const SEA_URL = "https://marine-api.open-meteo.com/v1/marine?latitude=10.35&long
 const HOUR = 3600e3;
 const MAX_SUBS = 500;
 const BATCH = 15; // gói miễn phí chỉ có 10 ms CPU mỗi lần chạy
+const RETRY = 6 * 60e3; // chờ 6, 12, 24... phút giữa các lần gửi lại
 const GONE = [404, 410];
 const ok = (status) => status >= 200 && status < 300;
 
@@ -34,7 +35,9 @@ async function seaLevel(env, now) {
 export async function runAlerts(env, now) {
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM subs").first();
   if (!n) return;
-  const sea = await seaLevel(env, now);
+  const sea = await seaLevel(env, now); // tải cả ban đêm để luôn có bản dự phòng
+  const hour = new Date(now + 7 * HOUR).getUTCHours();
+  if (hour < 6 || hour >= 22) return; // giờ yên lặng
   const alerts = dueAlerts(M.buildSeries(sea.time, sea.level, now), now);
   const tokens = new Map();
   let room = BATCH;
@@ -42,22 +45,24 @@ export async function runAlerts(env, now) {
     if (room <= 0) return;
     const [column, value, unsent] = alert.kind === "eve"
       ? ["eve_day", dayNo(now), dayNo(now)] : ["soon_at", now, now - 6 * HOUR];
-    // Đánh dấu trước rồi mới gửi: nếu worker bị ngắt giữa chừng thì không gửi lặp lại mỗi vài phút.
+    // Giữ chỗ trước, gửi xong mới ghi là đã gửi. Worker bị ngắt giữa chừng thì tin
+    // được gửi lại sau vài phút, thưa dần để không làm phiền.
     const { results } = await env.DB.prepare(
-      `UPDATE subs SET ${column} = ?1 WHERE endpoint IN
-         (SELECT endpoint FROM subs WHERE ${column} < ?2 ORDER BY fails LIMIT ?3)
-       RETURNING endpoint, p256dh, auth`).bind(value, unsent, room).all();
+      `UPDATE subs SET fails = fails + 1, retry_at = ?1 + ?2 * (1 << MIN(fails, 5)) WHERE endpoint IN
+         (SELECT endpoint FROM subs WHERE ${column} < ?3 AND retry_at <= ?1 ORDER BY fails LIMIT ?4)
+       RETURNING endpoint, p256dh, auth`).bind(now, RETRY, unsent, room).all();
     room -= results.length;
     const after = await Promise.all(results.map(async (sub) => {
       const origin = new URL(sub.endpoint).origin;
       if (!tokens.has(origin)) tokens.set(origin, vapidHeader(sub.endpoint, vapidOf(env), now));
       const status = await send(sub, alert, vapidOf(env), now, { auth: await tokens.get(origin) });
-      if (ok(status)) return env.DB.prepare("UPDATE subs SET fails = 0 WHERE endpoint = ?").bind(sub.endpoint);
+      if (ok(status)) return env.DB.prepare(`UPDATE subs SET ${column} = ?2, fails = 0, retry_at = 0 WHERE endpoint = ?1`).bind(sub.endpoint, value);
       console.warn(`Push ${alert.kind} lỗi ${status} tại ${origin}`);
       if (GONE.includes(status)) return env.DB.prepare("DELETE FROM subs WHERE endpoint = ?").bind(sub.endpoint);
-      return env.DB.prepare(`UPDATE subs SET ${column} = 0, fails = fails + 1 WHERE endpoint = ?`).bind(sub.endpoint);
+      return null;
     }));
-    if (after.length) await env.DB.batch(after);
+    const writes = after.filter(Boolean);
+    if (writes.length) await env.DB.batch(writes);
     console.log(`Đã xử lý ${after.length} người nhận, tin ${alert.kind}`);
   }
 }
