@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TideFlow: triều cường Bình Quới, Thanh Đa</title>
+<meta name="description" content="Ước tính giờ đỉnh triều và khung giờ dễ ngập ở Bình Quới, Thanh Đa trong 7 ngày tới.">
+<meta name="theme-color" content="#E6EEEE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1F22" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">TideFlow</span>
+  <span class="place">Bình Quới, Thanh Đa</span>
+</header>
+<main>
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <section class="hero" aria-label="Tình hình bây giờ">
+    <div id="gauge" class="gauge"></div>
+    <div class="now">
+      <h1 id="headline">Đang tải mực nước…</h1>
+      <p id="peak" class="peak"></p>
+      <p id="advice" class="advice"></p>
+    </div>
+  </section>
+
+  <div id="content" hidden>
+    <section>
+      <h2>Khung giờ nên tránh</h2>
+      <p class="lead">Lúc sông ở Phú An từ 1,50 m (báo động 2) trở lên.</p>
+      <ul id="windows" class="windows"></ul>
+      <p class="note">Đường có thể ngập lâu hơn khung giờ này: sáng 26/12/2026, khu cư xá Thanh Đa đến trưa mới rút nước.</p>
+    </section>
+
+    <section>
+      <h2>Mực nước 7 ngày tới</h2>
+      <p class="lead">Mét, tại trạm Phú An. Phần dưới 0 m không vẽ.</p>
+      <div id="chart" class="chart"></div>
+      <details>
+        <summary>Xem bảng giờ nước lớn, nước ròng</summary>
+        <div class="scroll"><table id="table">
+          <thead><tr><th scope="col">Ngày</th><th scope="col">Giờ</th><th scope="col">Con nước</th><th scope="col" class="num">Mét</th><th scope="col">Mức</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </section>
+  </div>
+
+  <section>
+    <h2>Các kỳ trăng sắp tới</h2>
+    <p class="lead">Triều thường cao nhất 1–3 ngày sau trăng tròn hoặc trăng non.</p>
+    <ul id="moons" class="moons"></ul>
+  </section>
+
+  <section class="about">
+    <h2>Tin số liệu này tới đâu</h2>
+    <p>Đây là <strong>ước tính</strong>, không phải số đo. TideFlow lấy dự báo mực nước biển ở Vũng Tàu của <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo</a> rồi quy về trạm Phú An, dựa trên 112 bản tin thủy văn năm 2026.</p>
+    <p>So với số đo, đỉnh triều thường lệch khoảng 7 cm, có lúc hơn 15 cm. Giờ đỉnh thường lệch khoảng nửa tiếng. Dự báo cho ngày càng xa càng kém chắc.</p>
+    <p>Bình Quới, Thanh Đa không có mốc ngập chính thức. Mốc 1,50 m là mức cảnh giác do TideFlow chọn; nhà hay đường thấp hơn có thể ngập sớm hơn.</p>
+    <p>Ứng dụng chưa tính mưa lớn, xả hồ hay vỡ bờ bao. Khi có cảnh báo, hãy theo bản tin của <a href="https://kttv.gov.vn">Cục Khí tượng Thủy văn</a> và chính quyền địa phương.</p>
+    <p id="updated" class="updated"></p>
+    <button id="refresh" type="button">Cập nhật số liệu</button>
+  </section>
+</main>
+<script src="js/model.js"></script>
+<script src="js/moon.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "TideFlow: triều cường Bình Quới, Thanh Đa",
+  "short_name": "TideFlow",
+  "lang": "vi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E6EEEE",
+  "theme_color": "#E6EEEE",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
