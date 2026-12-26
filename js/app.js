@@ -5,7 +5,7 @@
     "&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=9";
   const CACHE_KEY = "tideflow.sea.v1";
   const REFRESH_MS = 30 * 60e3;
-  const RISK_CM = 150;
+  const { RISK_CM } = M;
   const DAY = 24 * M.HOUR;
   const $ = (id) => document.getElementById(id);
   let data = null; // {fetchedAt, time, sea}

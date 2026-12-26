@@ -19,6 +19,8 @@
 
   // Mực nước báo động tại Phú An, Quyết định 05/2020/QĐ-TTg
   const ALARMS = [140, 150, 160];
+  // Mức cảnh giác do TideFlow chọn, dùng chung cho trang web và thông báo
+  const RISK_CM = 150;
 
   function alarmLevel(cm) {
     return ALARMS.filter((a) => Math.round(cm) >= a).length; // khớp với số hiển thị
@@ -118,5 +120,5 @@
     return series[i].cm + (series[i + 1].cm - series[i].cm) * (x - i);
   }
 
-  return { PARAMS, ALARMS, HOUR, STEP, alarmLevel, buildSeries, findExtremes, windowsAbove, levelAt };
+  return { PARAMS, ALARMS, RISK_CM, HOUR, STEP, alarmLevel, buildSeries, findExtremes, windowsAbove, levelAt };
 });

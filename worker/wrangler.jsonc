@@ -1,0 +1,15 @@
+{
+  "name": "tideflow-push",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/2 * * * *"] },
+  "vars": {
+    "SITE_URL": "https://thesius2012.github.io/tideflow/",
+    "ALLOWED_ORIGINS": "https://thesius2012.github.io",
+    "VAPID_PUBLIC_KEY": "BDVct2XDPgYeVKuFvp7pDwgYMBrx9GxeS_DK7iFSJtGX5T8qPmieouHfEbMuYhUL3FLsiYdZtYZzLYAKFzbxBM8"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "tideflow-push", "database_id": "e1370494-3e36-4c3b-b238-44f386e4cc8f" }]
+}
